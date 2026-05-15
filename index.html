@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>静かな退職タイプ診断</title>
+  <style>
+    body { font-family: "Hiragino Sans", sans-serif; max-width: 700px; margin: 40px auto; line-height: 1.6; }
+    h1 { text-align: center; }
+    .question { margin-bottom: 20px; }
+    button { background: #4CAF50; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #43A047; }
+    #result { margin-top: 30px; padding: 20px; border-radius: 10px; background: #f0f8ff; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>「静かな退職」タイプ診断</h1>
+  <p>1（全く当てはまらない）〜5（とても当てはまる）で回答してください。</p>
+
+  <form id="quiz">
+    <h2>パフォーマンス評価</h2>
+    <div class="question">1. 任された役割を果たしている:<br><input type="number" name="p1" min="1" max="5" required></div>
+    <div class="question">2. 担当業務の責任を果たしている:<br><input type="number" name="p2" min="1" max="5" required></div>
+    <div class="question">3. 仕事でパフォーマンスを発揮している:<br><input type="number" name="p3" min="1" max="5" required></div>
+    <div class="question">4. 会社から求められる成果を出している:<br><input type="number" name="p4" min="1" max="5" required></div>
+    <div class="question">5. 仕事の評価に関わる活動に参加している:<br><input type="number" name="p5" min="1" max="5" required></div>
+
+    <h2>幸福度評価</h2>
+    <div class="question">6. 働くことで幸せを感じている:<br><input type="number" name="h1" min="1" max="5" required></div>
+    <div class="question">7. 働くことで不幸せを感じている（反転）:<br><input type="number" name="h2" min="1" max="5" required></div>
+
+    <button type="button" onclick="diagnose()">診断する</button>
+  </form>
+
+  <div id="result"></div>
+
+  <script>
+    function diagnose() {
+      const f = document.getElementById('quiz');
+      const d = new FormData(f);
+      const p = [1, 2, 3, 4, 5].map(i => +(d.get('p' + i)));
+      const h = [1, 2].map(i => +(d.get('h' + i)));
+      const perf = p.reduce((a, b) => a + b, 0) / p.length;
+      const happy = (h[0] + (6 - h[1])) / 2;
+
+      const ph = perf >= 3.5;
+      const hh = happy >= 3.5;
+
+      let t, desc;
+      if (ph && hh) {
+        t = "戦略的『静かな退職』型";
+        desc = "成果も幸福度も高いバランス型。";
+      } else if (ph && !hh) {
+        t = "仕事割り切り型";
+        desc = "成果は高いが不満を抱えるタイプ。";
+      } else if (!ph && hh) {
+        t = "自己満足型";
+        desc = "幸福度は高いが成果が課題。";
+      } else {
+        t = "無気力型";
+        desc = "成果も幸福も低下している状態。";
+      }
+
+      document.getElementById('result').innerHTML =
+        `<h2>あなたのタイプ：${t}</h2><p>${desc}</p><p>パフォーマンス平均: ${perf.toFixed(1)} ／ 幸福度平均: ${happy.toFixed(1)}</p>`;
+    }
+  </script>
+</body>
+</html>
